@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SuperMarket.BLL/SuperMarket.BLL.csproj" />
+  <Project Path="SuperMarket.DAL/SuperMarket.DAL.csproj" />
+  <Project Path="SuperMarket/SuperMarket.csproj" />
+</Solution>

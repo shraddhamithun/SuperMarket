@@ -1,0 +1,29 @@
+﻿@model List<BillItemViewModel>
+
+<h2>SuperMarket Bill</h2>
+
+<p>Bill No: @ViewBag.BillId</p>
+<p>Date: @DateTime.Now</p>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Name</td>
+            <td>@item.Qty</td>
+            <td>@item.Price</td>
+            <td>@item.Total</td>
+        </tr>
+    }
+</table>
+
+<h4>Total: ₹ @Model.Sum(x => x.Total)</h4>
+
+<button onclick="window.print()" class="btn btn-primary">Print</button>

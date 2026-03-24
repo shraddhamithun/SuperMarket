@@ -1,0 +1,24 @@
+﻿@model List<SalesReport>
+
+<h2>Sales Report</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Bill No</th>
+            <th>Total Amount</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.BillId</td>
+                <td>@item.TotalAmount</td>
+                <td>@item.CreatedDate</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,138 @@
+﻿@using SuperMarket.BLL
+@model List<Product>
+
+<link href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet" />
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<h2>Billing Screen</h2>
+
+<!-- 🔸 Load Existing Bill -->
+<form method="get" action="/Billing/LoadBill">
+    <input type="number" name="billId" placeholder="Enter Bill No" class="form-control" required />
+   <br />
+    <button type="submit" class="btn btn-warning">Load Bill</button>
+</form>
+
+<hr />
+
+<!-- Search + Qty + Add ) -->
+<form method="post" action="/Billing/AddToCartBySearch">
+
+    <input type="hidden" id="productId" name="productId" />
+
+    <div style="display:flex; gap:10px; align-items:center;">
+
+        <!-- Search -->
+        <input type="text" id="searchBox" name="search"
+               class="form-control"
+               placeholder="Search product..." required
+               style="flex:3;" />
+
+        <!-- Qty -->
+        <input type="number" name="qty" value="1" min="1"
+               class="form-control"
+               style="width:80px;" />
+
+        <!-- Add -->
+        <button type="submit" class="btn btn-success">
+            Add
+        </button>
+
+    </div>
+
+</form>
+
+<hr />
+
+<!--  Cart Section -->
+<h4>Cart</h4>
+
+@if (Context.Session.GetString("Cart") != null)
+{
+    var cart = Newtonsoft.Json.JsonConvert.DeserializeObject<List<CartItem>>(Context.Session.GetString("Cart"));
+
+    decimal total = 0;
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+
+        @foreach (var item in cart)
+        {
+            var itemTotal = item.Price * item.Qty;
+            total += itemTotal;
+
+            <tr>
+                <td>@item.Name</td>
+
+                <td>
+                    <div style="display:flex; gap:5px; align-items:center;">
+                        <button type="button" onclick="updateQty(@item.ProductId, 'dec')" class="btn btn-danger btn-sm">-</button>
+
+                        <span>@item.Qty</span>
+
+                        <button type="button" onclick="updateQty(@item.ProductId, 'inc')" class="btn btn-success btn-sm">+</button>
+                    </div>
+                </td>
+
+                <td>@item.Price</td>
+                <td>@itemTotal</td>
+            </tr>
+        }
+    </table>
+
+    <h4>Total: ₹ @total</h4>
+
+    <!-- 🔸 Update Bill (FIXED BUG ) -->
+    <form method="post" action="/Billing/UpdateBill">
+        <button type="submit" class="btn btn-warning">Update Bill</button>
+    </form>
+
+    <br />
+
+    <a href="/Billing/Checkout" class="btn btn-primary">Checkout</a>
+}
+
+<!-- 🔍 Autocomplete Script -->
+<script>
+    $(document).ready(function () {
+
+        $("#searchBox").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/Billing/SearchProducts',
+                    type: 'GET',
+                    dataType: 'json',
+                    data: { term: request.term },
+                    success: function (data) {
+                        response(data);
+                    }
+                });
+            },
+            minLength: 1,
+            select: function (event, ui) {
+                $("#searchBox").val(ui.item.label);
+                $("#productId").val(ui.item.id);
+                return false;
+            }
+        });
+
+    });
+</script>
+
+<script>
+    function updateQty(id, actionType) {
+        $.ajax({
+            url: '/Billing/UpdateQtyAjax',
+            type: 'POST',
+            data: { id: id, actionType: actionType },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+</script>
